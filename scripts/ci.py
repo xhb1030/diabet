@@ -1,27 +1,31 @@
 #!/usr/bin/env python
-"""质量门：rt 检查 + pytest + 配置/数据契约冒烟，五步全绿才算过。"""
+"""质量门：rt 检查 + pytest + 配置/数据契约冒烟，七步全绿才算过。"""
 
 from __future__ import annotations
 
-"""路径引导：让脚本在仓库根目录直接运行，不依赖 editable install 的 finder。"""
-import sys
-from pathlib import Path
-_ROOT = Path(__file__).resolve().parents[1]
-for _p in ("drisk_core", "drisk_training", "drisk_api"):
-    _src = str(_ROOT / "packages" / _p / "src")
-    if _src not in sys.path:
-        sys.path.insert(0, _src)
-
+import os
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+# 副本的三个 src 目录置于 sys.path 最前，避免 editable install 落到源项目。
+SRC_PATHS = [
+    str(ROOT / "packages" / p / "src")
+    for p in ("drisk_core", "drisk_training", "drisk_api")
+]
+for _src in reversed(SRC_PATHS):
+    if _src not in sys.path:
+        sys.path.insert(0, _src)
 
 
 def run(name: str, cmd: list[str]) -> bool:
     print(f"\n>>> {name}")
-    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    # 子进程也要优先加载副本源码：PYTHONPATH 在 sys.path 中排在 site-packages 之前。
+    env = os.environ.copy()
+    inherited = env.get("PYTHONPATH", "")
+    env["PYTHONPATH"] = os.pathsep.join(SRC_PATHS + ([inherited] if inherited else []))
+    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, env=env)
     if r.returncode != 0:
         print(r.stdout[-3000:])
         print(r.stderr[-3000:])
