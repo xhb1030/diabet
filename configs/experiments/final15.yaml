@@ -1,0 +1,7 @@
+# 主实验：名额 15%。
+extends: ../base.yaml
+project:
+  experiment: final15
+decision:
+  params:
+    capacity: 0.15

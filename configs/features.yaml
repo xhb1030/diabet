@@ -1,0 +1,131 @@
+# 特征目录：每个字段的分组、范围、类别、中文名只写一次，下游全部派生。
+# 讲义第 5.7 节：一份 features.yaml 派生出模型输入、API 请求模型、数据契约、
+# 解释显示名、catalog_hash 五样东西。
+version: 1
+
+fields:
+  # ---- 8 个数值 ----
+  - name: age
+    group: numeric
+    dtype: float
+    range: [18, 100]
+    required: true
+    display_name: 年龄
+  - name: sbp
+    group: numeric
+    dtype: float
+    range: [70, 220]
+    required: true
+    display_name: 收缩压
+  - name: height_cm
+    group: numeric
+    dtype: float
+    range: [100, 220]
+    required: false
+    display_name: 身高
+  - name: weight_kg
+    group: numeric
+    dtype: float
+    range: [20, 200]
+    required: false
+    display_name: 体重
+  - name: dbp
+    group: numeric
+    dtype: float
+    range: [40, 130]
+    required: true
+    display_name: 舒张压
+  - name: waist_cm
+    group: numeric
+    dtype: float
+    range: [50, 180]
+    required: false
+    display_name: 腰围
+  - name: exercise_min_week
+    group: numeric
+    dtype: float
+    range: [0, 1440]
+    required: false
+    display_name: 每周运动分钟
+  - name: sleep_hours
+    group: numeric
+    dtype: float
+    range: [0, 24]
+    required: false
+    display_name: 每日睡眠小时
+
+  # ---- 7 个二元 ----
+  - name: family_history_dm
+    group: binary
+    required: false
+    display_name: 糖尿病家族史
+  - name: hypertension_dx
+    group: binary
+    required: false
+    display_name: 高血压诊断
+  - name: hyperlipidemia_dx
+    group: binary
+    required: false
+    display_name: 高血脂诊断
+  - name: gdm_history
+    group: binary
+    required: false
+    display_name: 妊娠糖尿病史
+  - name: polyuria
+    group: binary
+    required: false
+    display_name: 多尿
+  - name: polydipsia
+    group: binary
+    required: false
+    display_name: 多饮
+  - name: weight_loss_unexplained
+    group: binary
+    required: false
+    display_name: 不明原因体重下降
+
+  # ---- 4 个类别 ----
+  - name: gender
+    group: categorical
+    categories: [M, F]
+    required: true
+    display_name: 性别
+  - name: smoking_status
+    group: categorical
+    categories: [never, former, current]
+    required: false
+    display_name: 吸烟状态
+  - name: drinking_freq
+    group: categorical
+    categories: [never, occasional, frequent]
+    required: false
+    display_name: 饮酒频率
+  - name: veg_fruit_daily
+    group: categorical
+    categories: [low, medium, high]
+    required: false
+    display_name: 蔬果摄入
+
+# 禁止进入模型（不是禁止出现在请求里）：这些字段只进预测记录，不进特征。
+# forbidden 是第 0 阶段 K1/K2/K10 的结论。
+forbidden:
+  - visit_id
+  - resident_id
+  - visit_date
+  - known_diabetes
+  - chronic_mgmt_tag
+  - district
+  - education
+  - income_level
+  - label
+
+# 派生特征：代码在 core/feature_engineering.py，名字只在这里登记一次。
+derived:
+  - name: bmi
+    display_name: BMI
+  - name: waist_height_ratio
+    display_name: 腰围身高比
+  - name: pulse_pressure
+    display_name: 脉压差
+  - name: symptom_count
+    display_name: 三多一少症状数

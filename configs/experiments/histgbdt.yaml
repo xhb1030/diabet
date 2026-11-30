@@ -1,0 +1,13 @@
+# HistGBDT 实验：与 final15 同数据同口径，仅把模型换成梯度直方图树。
+extends: ../base.yaml
+project:
+  experiment: histgbdt
+decision:
+  params:
+    capacity: 0.15
+model:
+  name: histgbdt
+  params:
+    max_iter: 200
+    learning_rate: 0.05
+    max_leaf_nodes: 31

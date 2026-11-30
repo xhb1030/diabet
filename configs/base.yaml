@@ -1,0 +1,45 @@
+# 基础配置：口径数字只在这里，代码一律从 Settings 读。
+# 讲义第 6 部分：业务与实验参数进 Git，环境参数走环境变量，密钥绝不进 Git。
+project:
+  name: diabetes-risk
+  experiment: base
+  seed: 42
+
+paths:
+  data_dir: data
+  features: configs/features.yaml
+
+data:
+  raw_db: data/raw/incident.db
+  as_of: "2025-06-30"
+
+label:
+  window_days: 90
+  max_report_lag_days: 30
+  fpg_pos: 7.0
+  hba1c_pos: 6.5
+
+split:
+  train_end: "2024-06-30"
+  valid_start: "2024-07-01"
+  valid_end: "2024-12-31"
+
+dataset:
+  builder: strict_pit
+
+decision:
+  policy: capacity_quantile
+  params:
+    capacity: 0.15
+
+model:
+  name: logreg
+  params:
+    C: 1.0
+    max_iter: 1000
+
+evaluation:
+  metrics: [pr_auc, roc_auc, recall_at_capacity, precision_at_capacity,
+            precision_ceiling, lift_at_capacity, npv_at_capacity,
+            specificity_at_capacity, f1_at_capacity, accuracy_at_capacity,
+            brier, mean_score]

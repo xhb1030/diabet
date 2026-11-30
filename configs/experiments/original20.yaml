@@ -1,0 +1,7 @@
+# 对照实验：名额 20%（讲义要求两种名额口径分开写）。
+extends: ../base.yaml
+project:
+  experiment: original20
+decision:
+  params:
+    capacity: 0.20

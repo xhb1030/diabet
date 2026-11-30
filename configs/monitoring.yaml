@@ -1,0 +1,41 @@
+# 自动预警配置：阈值、冷却、通知渠道与待检批次都在这里，代码只读不写死。
+# 讲义 F-L1：口径数字进 Git；参考指纹不符时拒绝计算，防止拿错基线还告警。
+version: 1
+
+rule:
+  warn: 0.10            # PSI >= warn 记 WARN
+  alert: 0.25           # PSI >= alert 记 ALERT
+  critical: 0.50        # PSI >= critical 记 CRITICAL（练手扩展的分级）
+  min_rows: 30          # 当前批次样本不足时跳过，不误报
+  cooldown_hours: 24    # 同批次同列同级别在冷却窗口内只通知一次
+  reference_month: "2024-07"
+  reference_fingerprint: fd669274a1c726b0cf1e4cce4781ff2bb1427ce995feaaf53b7dcfaea316c421
+  bundle: artifacts/final15
+  sinks: [console, jsonl, webhook]   # webhook 为 dry-run，落地成文件，不发网络请求
+
+batches:
+  - name: "2024-08 月真实批次"
+    month: "2024-08"
+    synthetic: false
+    note: "参考 = 2024-07 月（2739 条），当前 = 2024-08 月，均为验证集真实数据"
+  - name: "2024-09 月真实批次"
+    month: "2024-09"
+    synthetic: false
+    note: "参考 = 2024-07 月（2739 条），当前 = 2024-09 月，均为验证集真实数据"
+  - name: "2024-10 月真实批次"
+    month: "2024-10"
+    synthetic: false
+    note: "参考 = 2024-07 月（2739 条），当前 = 2024-10 月，均为验证集真实数据"
+  - name: "2024-11 月真实批次"
+    month: "2024-11"
+    synthetic: false
+    note: "参考 = 2024-07 月（2739 条），当前 = 2024-11 月，均为验证集真实数据"
+  - name: "2024-12 月真实批次"
+    month: "2024-12"
+    synthetic: false
+    note: "参考 = 2024-07 月（2739 条），当前 = 2024-12 月，均为验证集真实数据"
+  - name: "构造漂移（演示）"
+    month: "2024-12"
+    synthetic: true
+    shifts: {age: 10, waist_cm: 12, risk_score: 0.25}
+    note: "基于 2024-12 月真实数据人为偏移：腰围 +12cm、年龄 +10 岁、风险分数 +0.25。仅用于验证告警链路"
